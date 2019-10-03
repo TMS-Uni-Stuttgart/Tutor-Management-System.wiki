@@ -1,0 +1,51 @@
+# Requirements
+- [Docker](https://docs.docker.com/install/): The provided image from the [release section](https://github.com/Dudrie/Tutor-Management-System/releases) is a docker image for Linux containers therefore you need Docker to be able to run it.
+- [Docker-Compose](https://docs.docker.com/compose/install/): While technically not required it helps you to get up the container(s) more easily. 
+
+# Installation
+1. Download the image from the [release section](https://github.com/Dudrie/Tutor-Management-System/releases).
+
+2. Download the [sample configuration][sample-config-file]. See [Sample config](#sample-config) below for more information.
+
+> While the most important configuration changes will be described here please have a look at the [configuration documentation][config-doc] for a complete overview.
+
+3. Unzip both downloaded files into the same folder. Open a command shell in that folder afterwards.
+
+4. Adjust the `docker-compose.yml`:
+ <!-- TODO: Continue here.  -->
+
+# Sample config
+You find the following items in the [sample configuration `.zip` file][sample-config-file]:
+
+## docker-compose file
+This is a sample docker-compose file. It includes four services. However if you don't need all of them you can remove the not needed ones:
+
+### `tms-server`
+__Required__
+
+This is the container which the TMS will run in. There are two possible volumes:
+- `<path-to-config>:/tms/server/config`: (__required__) The complete configuration folder has to be put in `/tms/server/config` for the server to be able to use it. For more information see the [configuration documentation][config-doc].
+
+- `<path-to-save-logs>:/tms/server/logs`: All produces logs will be saved in `/tms/server/logs`. If you want to have them outside the container just add a volume linking to this folder.
+
+### `mongo`
+_Required only if no other MongoDB instance is available_
+
+Container running a MongoDB inside. This is only needed if you don't provide an other MongoDB instance. It should be in the same network as the `tms-server` container. Make sure to change `MONGO_INITDB_ROOT_USERNAME` and `MONGO_INITDB_ROOT_PASSWORD`.
+
+### `nginx`
+_Not required_
+
+If you want to use [`nginx`](https://www.nginx.com/) but you don't have a nginx instance running you can use this service as a baseline. For more information see the [Setup with nginx][setup-with-nginx] guide. 
+
+### `mongo-express`
+_Not required_
+
+Container running an administrative webinterface for a MongoDB. Make sure this container is in the same network as `mongo`. You have to set the values of `ME_CONFIG_MONGODB_ADMINUSERNAME` and `ME_CONFIG_MONGODB_ADMINPASSWORD` to the same value as the `MONGO_INITDB_ROOT_` values specified in `mongo`.
+
+# SSL / HTTPS
+<!-- TODO: Write me -->
+
+[config-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration
+[sample-config-file]: https://github.com/Dudrie/Tutor-Management-System/releases/download/v1.3.0/config-sample.zip
+[setup-with-nginx]: https://github.com/Dudrie/Tutor-Management-System/wiki/Setup-with-Nginx
