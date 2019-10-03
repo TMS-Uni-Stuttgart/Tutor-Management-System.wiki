@@ -7,12 +7,24 @@
 
 2. Download the [sample configuration][sample-config-file]. See [Sample config](#sample-config) below for more information.
 
-> While the most important configuration changes will be described here please have a look at the [configuration documentation][config-doc] for a complete overview.
-
 3. Unzip both downloaded files into the same folder. Open a command shell in that folder afterwards.
 
-4. Adjust the `docker-compose.yml`:
- <!-- TODO: Continue here.  -->
+4. Adjust the `docker-compose.yml` by removing all services you don't want to use.
+
+5. Adjust the server's configuration in `config/default.yml`:
+    - `databaseURL`: This needs to point to a MongoDB database which the server should use.
+    - `secret`: Secret to use for encryption.
+    - `config`: Contains the configuration for the MongoDB - mainly the `user` and `password` which the server should use to authenticate.
+    > While the most important configuration changes will be described here please have a look at the [configuration documentation][config-doc] for a complete overview.
+
+    > If you want to use environment variables instead have a look at [environment variables][config-doc-env-vars] in the configuration documentation.
+
+6. Start the server (and all of the other wanted services) with
+```sh
+docker-compose up -d
+```
+
+7. The container listens (if you did not omit the `ports` property) to the port `8443`. It should be available if the start up was successful.
 
 # Sample config
 You find the following items in the [sample configuration `.zip` file][sample-config-file]:
@@ -27,6 +39,8 @@ This is the container which the TMS will run in. There are two possible volumes:
 - `<path-to-config>:/tms/server/config`: (__required__) The complete configuration folder has to be put in `/tms/server/config` for the server to be able to use it. For more information see the [configuration documentation][config-doc].
 
 - `<path-to-save-logs>:/tms/server/logs`: All produces logs will be saved in `/tms/server/logs`. If you want to have them outside the container just add a volume linking to this folder.
+
+If you are using a proxy like nginx you can omit the `ports` property from the service.
 
 ### `mongo`
 _Required only if no other MongoDB instance is available_
@@ -47,5 +61,6 @@ Container running an administrative webinterface for a MongoDB. Make sure this c
 <!-- TODO: Write me -->
 
 [config-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration
+[config-doc-env-vars]: https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration#Environment-variables
 [sample-config-file]: https://github.com/Dudrie/Tutor-Management-System/releases/download/v1.3.0/config-sample.zip
 [setup-with-nginx]: https://github.com/Dudrie/Tutor-Management-System/wiki/Setup-with-Nginx
