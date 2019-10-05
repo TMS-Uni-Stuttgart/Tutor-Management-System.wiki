@@ -58,7 +58,7 @@ _Not required_
 Container running an administrative webinterface for a MongoDB. Make sure this container is in the same network as `mongo`. You have to set the values of `ME_CONFIG_MONGODB_ADMINUSERNAME` and `ME_CONFIG_MONGODB_ADMINPASSWORD` to the same value as the `MONGO_INITDB_ROOT_` values specified in `mongo`.
 
 # TLS / HTTPS
-The TMS server itself does NOT support TLS / HTTPS. The reason why TLS had not (and still has not) have a high priority is simple: Most servers already use a proxy (like [nginx][nginx]) which handle SSL for all services running on the server. Furthermore, using a proxy is the recommended way of using an express server according to the [express documentation](http://expressjs.com/en/advanced/best-practice-security.html#use-tls);
+The TMS server itself does NOT support TLS / HTTPS. The reason why TLS did not (and still does not) have a high priority is simple: Most servers already use a proxy (like [nginx][nginx]) which handle SSL for all services running on the server. Furthermore, using a proxy is the recommended way of using an express server according to the [express documentation](http://expressjs.com/en/advanced/best-practice-security.html#use-tls);
 
 If your server does not already use a proxy you should consider adding one. For more information on how to setup TMS with nginx see the [Setup with Nginx guide][setup-with-nginx].
 
