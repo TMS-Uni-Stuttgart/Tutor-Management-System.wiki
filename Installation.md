@@ -50,16 +50,19 @@ Container running a MongoDB inside. This is only needed if you don't provide an 
 ### `nginx`
 _Not required_
 
-If you want to use [`nginx`](https://www.nginx.com/) but you don't have a nginx instance running you can use this service as a baseline. For more information see the [Setup with nginx][setup-with-nginx] guide. 
+If you want to use [`nginx`][nginx] but you don't have a nginx instance running you can use this service as a baseline. For more information see the [Setup with nginx][setup-with-nginx] guide. 
 
 ### `mongo-express`
 _Not required_
 
 Container running an administrative webinterface for a MongoDB. Make sure this container is in the same network as `mongo`. You have to set the values of `ME_CONFIG_MONGODB_ADMINUSERNAME` and `ME_CONFIG_MONGODB_ADMINPASSWORD` to the same value as the `MONGO_INITDB_ROOT_` values specified in `mongo`.
 
-# SSL / HTTPS
-🛠 Work in progress
-<!-- TODO: Write me -->
+# TLS / HTTPS
+The TMS server itself does NOT support TLS / HTTPS. The reason why TLS had not (and still has not) have a high priority is simple: Most servers already use a proxy (like [nginx][nginx]) which handle SSL for all services running on the server. Furthermore, using a proxy is the recommended way of using an express server according to the [express documentation](http://expressjs.com/en/advanced/best-practice-security.html#use-tls);
+
+If your server does not already use a proxy you should consider adding one. For more information on how to setup TMS with nginx see the [Setup with Nginx guide][setup-with-nginx].
+
+However if you cannot (or don't want to) use a proxy on your server you can add the TLS support for express in a forked version of the repository.
 
 
 <!-- References -->
@@ -67,3 +70,4 @@ Container running an administrative webinterface for a MongoDB. Make sure this c
 [config-doc-env-vars]: https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration#Environment-variables
 [sample-config-file]: https://github.com/Dudrie/Tutor-Management-System/releases/download/v1.3.0/config-sample.zip
 [setup-with-nginx]: https://github.com/Dudrie/Tutor-Management-System/wiki/Setup-with-Nginx
+[nginx]: https://www.nginx.com/
