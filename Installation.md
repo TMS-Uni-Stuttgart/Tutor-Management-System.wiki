@@ -20,9 +20,9 @@
     > If you want to use environment variables instead have a look at [environment variables][config-doc-env-vars] in the configuration documentation.
 
 6. Start the server (and all of the other wanted services) with
-```sh
-docker-compose up -d
-```
+    ```sh
+    docker-compose up -d
+    ```
 
 7. The container listens (if you did not omit the `ports` property) to the port `8443`. It should be available if the start up was successful.
 
@@ -58,8 +58,11 @@ _Not required_
 Container running an administrative webinterface for a MongoDB. Make sure this container is in the same network as `mongo`. You have to set the values of `ME_CONFIG_MONGODB_ADMINUSERNAME` and `ME_CONFIG_MONGODB_ADMINPASSWORD` to the same value as the `MONGO_INITDB_ROOT_` values specified in `mongo`.
 
 # SSL / HTTPS
+🛠 Work in progress
 <!-- TODO: Write me -->
 
+
+<!-- References -->
 [config-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration
 [config-doc-env-vars]: https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration#Environment-variables
 [sample-config-file]: https://github.com/Dudrie/Tutor-Management-System/releases/download/v1.3.0/config-sample.zip
