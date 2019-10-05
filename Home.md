@@ -1,7 +1,7 @@
 Welcome to the Tutor-Management-System Wiki. Here you can find more information on how to
 
 - [install][installation], 
-- [configure][configuration] or 
+- [configure][config] or 
 - [update][update]
 
 the TMS.
