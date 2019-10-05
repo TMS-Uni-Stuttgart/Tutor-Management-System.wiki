@@ -17,7 +17,7 @@
     - `config`: Contains the configuration for the MongoDB - mainly the `user` and `password` which the server should use to authenticate.
     > While the most important configuration changes will be described here please have a look at the [configuration documentation][config-doc] for a complete overview.
 
-    > If you want to use environment variables instead have a look at [environment variables][config-doc-env-vars] in the configuration documentation.
+    > If you want to use environment variables instead have a look at the [environment variables section][config-doc-env-vars] of the configuration documentation.
 
 6. Start the server (and all of the other wanted services) with
     ```sh
@@ -58,7 +58,7 @@ _Not required_
 Container running an administrative webinterface for a MongoDB. Make sure this container is in the same network as `mongo`. You have to set the values of `ME_CONFIG_MONGODB_ADMINUSERNAME` and `ME_CONFIG_MONGODB_ADMINPASSWORD` to the same value as the `MONGO_INITDB_ROOT_` values specified in `mongo`.
 
 # TLS / HTTPS
-The TMS server itself does NOT support TLS / HTTPS. The reason why TLS did not (and still does not) have a high priority is simple: Most servers already use a proxy (like [nginx][nginx]) which handle SSL for all services running on the server. Furthermore, using a proxy is the recommended way of using an express server according to the [express documentation](http://expressjs.com/en/advanced/best-practice-security.html#use-tls);
+The TMS server itself does NOT support TLS / HTTPS. The reason why TLS did not (and still does not) have a high priority is simple: Most servers already use a proxy (like [nginx][nginx]) which handle SSL for all services running on the server. Furthermore, using a proxy is the recommended way of using an express server according to the [express documentation](http://expressjs.com/en/advanced/best-practice-security.html#use-tls).
 
 If your server does not already use a proxy you should consider adding one. For more information on how to setup TMS with nginx see the [Setup with Nginx guide][setup-with-nginx].
 
