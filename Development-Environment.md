@@ -1,7 +1,7 @@
 # Requirements
 To get started you need a few development tools. The following are required to run and test your changes locally:
-1. [NodeJS 10.x.x](https://nodejs.org)
-  __Note:__ NodeJS 12.x.x might work aswell but 10.x.x is the officially supported version.
+1. [NodeJS 12.x.x](https://nodejs.org)
+  __Note:__ NodeJS 10.x.x might work aswell but 12.x.x is the officially supported version.
 2. Package manager [yarn](https://yarnpkg.com)
 
 
