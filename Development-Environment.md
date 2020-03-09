@@ -13,17 +13,12 @@ After pulling your fork and creating a new branch for your issue you have to set
 yarn
 ```
 
-You also need to build the shared module, so your types are up-to-date.
-```sh
-yarn build:shared
-```
-
 Now, you need a MongoDB for your development backend server. The explanation below covers the setup with Docker and the provided `docker-compose.yml`. To setup the database just run:
 ```sh
 docker-compose up -d mongo
 ```
 
-If you want to get an administrative board to the database you can instead run:
+If you want to get an administrative board for your local database you can instead run:
 ```sh
 docker-compose up -d mongo mongo-express
 ```
