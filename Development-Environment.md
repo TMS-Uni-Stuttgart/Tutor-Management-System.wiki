@@ -30,10 +30,13 @@ __Note:__ If you want to bring your own MongoDB you can do so. However, you have
 # Running development versions
 ## Visual Studio Code
 If you use Visual Studio Code (short 'Code') starting the development servers is easy. You can pick one of the preconfigured launch options listed below. Both servers (frontend & backend) have hot-reloading preconfigured.
+
 - `Launch NodeJS server`: This starts the development version of the backend. During start up the Code debugger will be automatically attached to the running server.
 - `Launch NodeJS server & client`: This starts both development servers (frontend & backend - in this order). The Code debugger will be attached to the backend.
 - `Launch Chrome`: _Needs a running frontend server!_ Will open a seperate Chrome instance and attach a Code debugger to the running frontend server. 
   > 📦 __The [Debugger for Chrome](https://marketplace.visualstudio.com/items?itemName=msjsdiag.debugger-for-chrome) extension is required.__
+
+Please note: Sometimes starting the server initially takes longer than 10s resulting in a "timeout error" appearing in Code. However, you can configure the debugger in Code to auto attach to a running node process and it will connect after the server started.
 
 ## Command line
 Both servers can be run manually from the command line using the `yarn start` command in the respective folder (`client/` or `server/`).
@@ -44,10 +47,10 @@ The choice which editor to use is up to you. However the editor must have TypeSc
 Below you find two of all possible choices:
 
 1. [Visual Studio Code](https://code.visualstudio.com/): 
-  (__Recommended__) The editor from Microsoft is the recommended editor due to the fact that this repository contains the configuration files for this editor. These configurations include for example the launch configs for the dev servers.
+  (__Recommended__) The editor from Microsoft is the recommended editor due to the fact that this repository contains the configuration files for this editor. These configurations include for example the launch configurations for the development servers.
 
 2. [Atom](https://atom.io/): 
-  The editor from GitHub is another editor which fully supports TypeScript. You can choose this editor, however, there aren't any configurations files for the atom editor at this moment (you can include some in your PR if you want).
+  The editor from GitHub is another editor which fully supports TypeScript. You can choose this editor, however, there aren't any configurations files for the atom editor at this moment available in this repository (you can include some in your PR if you want).
 
 # Docker image
 One can build a Docker image from the project by simply using one of the following commands:
