@@ -13,7 +13,7 @@
 
 4. Adjust the `docker-compose.yml` by removing all services you don't want to use.
 
-5. Adjust the server's configuration in `config/default.yml`:
+5. Adjust the server's configuration in `config/production.yml`:
 
    - `databaseURL`: This needs to point to a MongoDB database which the server should use.
    - `secret`: Secret to use for encryption.
@@ -30,20 +30,61 @@
 
 7. The container listens (if you did not omit the `ports` property) to the port `8443`. It should be available if the start up was successful.
 
-# Sample config
+# docker-compose file
 
-🛠 Work in progress.
-
-<!-- You find the following items in the [sample configuration `.zip` file][sample-config-file]: -->
-
-## docker-compose file
-
+<!-- TODO: Add nginx service -->
 <details>
-    <summary>docker-compose.yml</summary>
+   <summary>docker-compose.yml</summary>
 
-    ```
-    🛠 Work in progress
-    ```
+    version: '3.1'
+    services:
+      mongo:
+         image: mongo
+         container_name: mongo
+         restart: always
+         ports:
+            - 27017:27017
+         networks:
+            - tms_db
+         environment:
+            MONGO_INITDB_ROOT_USERNAME: root
+            MONGO_INITDB_ROOT_PASSWORD: example
+         volumes:
+            - <path-to-db-data>:/data/db
+
+      tms-server:
+         image: dudrie/tutor-management-system:<version>
+         container_name: tms-server
+         restart: on-failure:1
+         depends_on:
+            - mongo
+         ports:
+            - '8080:8080'
+         networks:
+            - tms_db
+         volumes:
+            - <path-to-config>/tms/server/config
+            - <path-to-save-logs>:/tms/server/logs
+
+      mongo-express:
+         container_name: mongo_express
+         image: mongo-express
+         depends_on:
+            - mongo
+         restart: always
+         networks:
+            - tms_db
+         ports:
+            - 8081:8081
+         environment:
+            ME_CONFIG_MONGODB_ADMINUSERNAME: root
+            ME_CONFIG_MONGODB_ADMINPASSWORD: example
+
+    volumes:
+      db_data:
+
+    networks:
+      tms_db:
 
 </details>
 
@@ -53,11 +94,13 @@ This is a sample docker-compose file. It includes four services. However if you 
 
 **Required**
 
-This is the container which the TMS will run in. There are two possible volumes:
+This is the container which the TMS will run in. Please replace `<version>` with the version tag you want to use. You can omit the tag (including the `:` after the name of the image), however, [updating][update-doc] the image will be easier if a tag is provided.
 
-- `<path-to-config>:/tms/server/config`: (**required**) The complete configuration folder has to be put in `/tms/server/config` for the server to be able to use it. For more information see the [configuration documentation][config-doc].
+There are two possible volumes:
 
-- `<path-to-save-logs>:/tms/server/logs`: All produces logs will be saved in `/tms/server/logs`. If you want to have them outside the container just add a volume linking to this folder.
+- `<path-to-config>:/tms/server/config`: (**required**) The complete configuration folder has to be put in `/tms/server/config` for the server to be able to use it. It must contain a `production.yml` next to other files. For more information see the [configuration documentation][config-doc]. A sample configuration can be found as specified in the [release notes][release-notes] of the used version.
+
+- `<path-to-save-logs>:/tms/server/logs`: (_optional_) All produces logs will be saved in `/tms/server/logs`. If you want to have them outside the container just add a volume linking to this folder.
 
 If you are using a proxy like nginx you can omit the `ports` property from the service.
 
@@ -90,7 +133,9 @@ However if you cannot (or don't want to) use a proxy on your server you can add 
 <!-- References -->
 
 [config-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration
+[update-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Updating
 [config-doc-env-vars]: https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration#Environment-variables
+[release-notes]: https://github.com/Dudrie/Tutor-Management-System/releases
 [sample-config-file]: https://github.com/Dudrie/Tutor-Management-System/releases/download/v1.3.0/config-sample.zip
 [setup-with-nginx]: https://github.com/Dudrie/Tutor-Management-System/wiki/Setup-with-Nginx
 [nginx]: https://www.nginx.com/
