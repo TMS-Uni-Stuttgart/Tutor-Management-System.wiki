@@ -32,25 +32,24 @@
 
 # docker-compose file
 
-<!-- TODO: Add nginx service -->
 <details>
    <summary>docker-compose.yml</summary>
 
     version: '3.1'
     services:
-      mongo:
-         image: mongo
-         container_name: mongo
-         restart: always
+      nginx:
+         container_name: nginx
+         hostname: nginx
+         image: nginx
+         depends_on:
+            - tms-server
          ports:
-            - 27017:27017
+            - 80:80
+            - 443:443
          networks:
-            - tms_db
-         environment:
-            MONGO_INITDB_ROOT_USERNAME: root
-            MONGO_INITDB_ROOT_PASSWORD: example
+            - proxy_network
          volumes:
-            - <path-to-db-data>:/data/db
+            - ./nginx:/etc/nginx
 
       tms-server:
          image: dudrie/tutor-management-system:<version>
@@ -65,6 +64,20 @@
          volumes:
             - <path-to-config>/tms/server/config
             - <path-to-save-logs>:/tms/server/logs
+
+      mongo:
+         image: mongo
+         container_name: mongo
+         restart: always
+         ports:
+            - 27017:27017
+         networks:
+            - tms_db
+         environment:
+            MONGO_INITDB_ROOT_USERNAME: root
+            MONGO_INITDB_ROOT_PASSWORD: example
+         volumes:
+            - <path-to-db-data>:/data/db
 
       mongo-express:
          container_name: mongo_express
@@ -104,17 +117,17 @@ There are two possible volumes:
 
 If you are using a proxy like nginx you can omit the `ports` property from the service.
 
-### `mongo`
-
-_Required only if no other MongoDB instance is available_
-
-Container running a MongoDB inside. This is only needed if you don't provide an other MongoDB instance. It should be in the same network as the `tms-server` container. Make sure to change `MONGO_INITDB_ROOT_USERNAME` and `MONGO_INITDB_ROOT_PASSWORD`.
-
 ### `nginx`
 
 _Required for TLS/HTTPS and if no other proxy is being used._
 
 If you want to use [`nginx`][nginx] but you don't have a nginx instance running you can use this service as a baseline. For more information see the [Setup with nginx][setup-with-nginx] guide.
+
+### `mongo`
+
+_Required only if no other MongoDB instance is available_
+
+Container running a MongoDB inside. This is only needed if you don't provide an other MongoDB instance. It should be in the same network as the `tms-server` container. Make sure to change `MONGO_INITDB_ROOT_USERNAME` and `MONGO_INITDB_ROOT_PASSWORD`.
 
 ### `mongo-express`
 
