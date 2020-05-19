@@ -15,12 +15,12 @@ The configuration object is of type `ApplicationConfiguration`.
 
 ## `ApplicationConfiguration`
 
-| Option           | Required / Default | Description                                                                                                                                                                                                                                                            |
-| ---------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessionTimeout` | _Default: 120_     | `Number` - The time of inactivity in **minutes** after which the session of the user times out and he/she must log in again.                                                                                                                                           |
-| `prefix`         | _(optional)_       | `String` - Prefix of the root path the application is hosted on. If the application is hosted on the root path this setting must be omitted. Otherwise it has to be set to the prefix (ie. for the path `https://example.org/foo` this setting has to be set to `foo`) |
-| `database`       | **Required**       | `DatabaseConfiguration` - Configuration of the database. See below for more information.                                                                                                                                                                               |
-| `mailing`        | **Required**       | `MailingConfiguration` - Configuration for _nodemailer_. See below for more information. It is required if the "mailing credentials" features wants to be used. _Please note: If it is not provided the mailing service will throw an Error and a 500 is returned._    |
+| Option           | Required / Default       | Description                                                                                                                                                                                                                                                            |
+| ---------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sessionTimeout` | _Default: 120_           | `Number` - The time of inactivity in **minutes** after which the session of the user times out and he/she must log in again.                                                                                                                                           |
+| `prefix`         | _(optional, no default)_ | `String` - Prefix of the root path the application is hosted on. If the application is hosted on the root path this setting must be omitted. Otherwise it has to be set to the prefix (ie. for the path `https://example.org/foo` this setting has to be set to `foo`) |
+| `database`       | **Required**             | `DatabaseConfiguration` - Configuration of the database. See below for more information.                                                                                                                                                                               |
+| `mailing`        | **Required**             | `MailingConfiguration` - Configuration for _nodemailer_. See below for more information. It is required if the "mailing credentials" features wants to be used. _Please note: If it is not provided the mailing service will throw an Error and a 500 is returned._    |
 
 ## `DatabaseConfiguration`
 
@@ -44,182 +44,193 @@ The following table contains the options available for the mailing configuration
 |`auth`| _Default: `{ type: 'login' }`_ | The object containing the authentication information. For more information see the [authentication section][nodemailer-authentication] in the nodemailer documentation. |
 | _Others_ | _For defaults see nodemailer_ | Other configuration options. For more information see the [nodemailer documentation][nodemailer-config] |
 
-# HTML Templates
+# PUG Templates
 
-The Tutor-Management-System can generate various PDFs. These can be configured using the following templates. The templates must be inside an `html/` folder inside the `config` folder. All templates use HTML and variables which will get substituted by the corresponding value on PDF generation. The later must be enclosed by `{{ }}`. Every template section contains a description on it's usage, the variables used inside and an example. Please note that the templates do NOT need a `<body>` or `<head>` because they will be inserted into a body during PDF generation.
+The Tutor-Management-System can generate various PDFs. These can be configured using the following templates. The templates must be inside an `templates/` folder inside the `config/` folder. All templates use the [pug template engine][pug] and variables which will get substituted by the corresponding value on PDF generation. Every template section contains a description on it's usage, the variables used inside and an example. Please note that the templates do NOT need a `html`, `body` or `head` because they will be inserted into a body during PDF generation.
+
+> ⚠ Please note that **all template files** must be present at the start of the server.
 
 ## Attendance Template
 
-**Filename: `attendance.html`**
+**Filename: `attendance.pug`**
 
 This template gets used on the creation of a PDF containing a list of students of a tutorial. On this list students can leave their signature if they are present.
 
-| Variable         | Description                                                                                                                                                                 |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `tutorialSlot`   | The slot of the tutorial which belongs to the sheet.                                                                                                                        |
-| `date, <format>` | Date to which the attendance list belongs. Takes in the format after a comma. For more infomration on supported formats see the [luxon documentation][luxon-format-tokens]. |
-| `tutorName`      | Name of the tutor in the format `<lastname>, <firstname>`.                                                                                                                  |
-| `students`       | The actual table containing the students in the first column and an empty second column for the signature.                                                                  |
+| Variable       | Description                                                                                                                                                                              |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tutorialSlot` | `String` - The slot of the tutorial which belongs to the sheet.                                                                                                                          |
+| `date`         | `DateTime` - Date to which the attendance list belongs. Takes in the format after a comma. For more information on the available functions see the [luxon documentation][luxon-datetime] |
+| `tutorName`    | `String` - Name of the tutor in the format `<lastname>, <firstname>`.                                                                                                                    |
+| `students`     | `{ name: string }[]` - Array containing objects of which each holds the name of one student.                                                                                             |
 
 <details>
   <summary>Example</summary>
 
-    <h3 style="text-align: center">List of Attendances</h3>
+    h3(style='text-align: center') Anwesenheitsliste
 
-    <div style="display: flex; width: 100%;">
-      <span>Tutorial: {{ tutorialSlot }}</span>
-      <span style="margin-left: auto; float: right;">Datum: {{date, MM/dd/yyyy}}</span>
-    </div>
+    div(style='display: flex; width: 100%;')
+      span Tutorium #{tutorialSlot}
+      span(style='margin-left: auto; float: right;') Datum: #{date.toFormat('dd.MM.yyyy')}
 
-    <div style=" margin-bottom: 16px;">
-      <span>Tutor: {{ tutorName }}</span>
-    </div>
+    div(style='margin-bottom: 16px;')
+      span Tutor: #{tutorName}
 
-    <table>
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Signature</th>
-        </tr>
-      </thead>
-      <tbody>{{students}}</tbody>
-    </table>
+    table
+      thead
+        tr
+          th Name
+          th Unterschrift
+
+      tbody
+        each student in students
+          tr
+            td #{student.name}
+            td
 
 </details>
 
 ## Credentials Template
 
-**Filename: `credentials.html`**
+**Filename: `credentials.pug`**
 
-| Variable      | Description                                                                                                                                                |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `credentials` | Table rows containing the credentials for each user (with temporary password). Each row contains three columns: 'Name of user', 'Username' and 'Password'. |
+| Variable      | Description                                                                                                                |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `credentials` | `{ name: string; username: string; password: string }[]` - Array containing objects which hold information about the user. |
 
 <details>
   <summary>Example</summary>
 
-    <h3 style="text-align: center">Credentials</h3>
+    h3(style='text-align: center') Zugangsdaten
 
-    <table>
-      <style scoped>
+    table
+      style(scoped).
         td {
           padding: 0.5em 1em;
           font-family: 'Courier New', Courier, monospace;
           line-height: 200%;
         }
-      </style>
 
-      <thead>
-        <tr>
-          <th>Name</th>
-          <th>Username</th>
-          <th>Password</th>
-        </tr>
-      </thead>
-      <tbody>
-        {{ credentials }}
-      </tbody>
-    </table>
+      thead
+        tr
+          th Name
+          th Nutzername
+          th Password
+
+      tbody
+        each user in users
+          tr
+            td #{user.name}
+            td #{user.username}
+            if !!user.password
+              td #{user.password}
+            else
+              td Kein tmp. Passwort
 
 </details>
 
 ## Mail template
 
-**Filename: `mail.html`**
+**Filename: `mail.pug`**
 
 This template is being used for the mails containing the credentials. The following variables will be substituted with their actual values by the server on sending the mails. All variables have to be enclosed with `{{ }}`.
 
-| Variable   | Description                                |
-| ---------- | ------------------------------------------ |
-| `name`     | Name of the user which gets the email.     |
-| `username` | Username of the user which gets the email. |
-| `password` | Password of the user which gets the email. |
+| Variable   | Description                                           |
+| ---------- | ----------------------------------------------------- |
+| `name`     | `String` - Name of the user which gets the email.     |
+| `username` | `String` - Username of the user which gets the email. |
+| `password` | `String` - Password of the user which gets the email. |
 
 Here is an example of such a template containing the substitute variables.
 
 <details>
   <summary>Example template</summary>
-
-    Hello {{name}},\n
-    \n
-    these are your credentials to the Tutor-Management-System:\n
-    \n
-    Username: {{username}}\n
-    Password: {{password}}\n
-    \n
-    Please remember to change your password on the first login  as prompted.\n
-    \n
-    Best regards\n
-    TMS Admin
+    
+    | Hallo #{name},
+    |
+    | hier sind deine Zugangsdaten zum Tutor-Management-System:
+    |
+    | Nutzername: #{username}
+    | Passwort: #{password}
+    |
+    | Mit freundlichen Grüßen
+    | TMS Admin
 
 </details>
 
 ## Scheinexam Results Template
 
-**Filename: `scheinexam.html`**
+**Filename: `scheinexam.pug`**
 
-| Variable                 | Description                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `statuses, <textObject>` | Generated table rows (2 columns: 'matriculation no', 'passed / not passed') for all students. The inner object is optional but, if present, must be valid JSON. If provided one can customize the text for 'passed'/'not passed'/'not attended' (`passed` for 'passed', `notPassed` for 'Not passed', `notAttended` for 'Not attended'). If it's not provided the literal strings 'Passed'/'Not passed'/'Not attended' will be used. |
+| Variable       | Description                                                                                                                                                                                                                                               |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `scheinExamNo` | `Number` - Number of the Scheinexam of this PDF.                                                                                                                                                                                                          |
+| `statuses`     | `{ matriculationNo: string; state: PassedState }[]` - Array containing the statuses of each student (with matriculation number) for the exam of the generated PDF. `PassedState` can be one of the following values: "passed", "notPassed", "notAttended" |
 
 <details>
   <summary>Example</summary>
 
-    <h3 style="text-align: center">Scheinexam No {{ scheinExamNo }}</h3>
+    h3(style='text-align: center') Scheinklausur Nr. #{scheinExamNo}
 
-    <table>
-      <style scoped>
+    table
+      style(scoped).
         td {
           padding: 0.5em 1em;
           font-family: 'Courier New', Courier, monospace;
+          line-height: 200%;
         }
-      </style>
 
-      <thead>
-        <tr>
-          <th>Matriculation number</th>
-          <th>Passed / Not passed</th>
-        </tr>
-      </thead>
-      <tbody>
-        {{ statuses, { "passed": "Passed", "notPassed": "Not Passed", "notAttended": "Not Present"
-        } }}
-      </tbody>
-    </table>
+      thead
+        tr
+          th Matrikelnummer
+          th Bestanden / Nicht bestanden
+
+      tbody
+        each status in statuses
+          tr
+            td #{status.matriculationNo}
+            if status.state === "passed"
+              td Bestanden
+            else if status.state === "notPassed"
+              td Nicht bestanden
+            else
+              td Abwesend
 
 </details>
 
 ## Scheinstatus Results Template
 
-**Filename: `scheinstatus.html`**
+**Filename: `scheinstatus.pug`**
 
-| Variable                | Description                                                                                                                                                                                                                                                                                                                       |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `statuses, <textArray>` | Generated table rows (2 columns: 'matriculation no', 'achieved / not achieved') for all students. The array is optional but if provided one can customize the text for 'achieved'/'not achieved' (first entry for 'achieved', second entry for 'not achieved'). If it's not provided the literal strings 'yes'/'no' will be used. |
+| Variable   | Description                                                                                                                                                                                                   |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `statuses` | `{ matriculationNo: string; state: PassedState }[]` - Array containing the Schein statuses of each student (with matriculation number). PassedState can be one of the following values: "passed", "notPassed" |
 
 <details>
   <summary>Example</summary>
 
-    <h3 style="text-align: center">Schein List</h3>
+    h3(style='text-align: center') Scheinliste
 
-    <table>
-      <style scoped>
+    table
+      style(scoped).
         td {
           padding: 0.5em 1em;
           font-family: 'Courier New', Courier, monospace;
+          line-height: 200%;
         }
-      </style>
 
-      <thead>
-        <tr>
-          <th>Matriculation number</th>
-          <th>Achieved / Not Achieved</th>
-        </tr>
-      </thead>
-      <tbody>
-        {{ statuses, [Achieved, Not Achieved] }}
-      </tbody>
-    </table>
+      thead
+        tr
+          th Matrikelnummer
+          th Bestanden / Nicht bestanden
+
+      tbody
+        each status in statuses
+          tr
+            td #{status.matriculationNo}
+            if status.state === "passed"
+              td Bestanden
+            else
+              td Nicht bestanden
 
 </details>
 
@@ -241,5 +252,6 @@ All of the following environment variables are **required** unless stated otherw
 [ethereal]: https://ethereal.email/
 [nodemailer-config]: https://nodemailer.com/smtp/
 [nodemailer-authentication]: https://nodemailer.com/smtp/#authentication
-[luxon-format-tokens]: https://moment.github.io/luxon/docs/manual/formatting.html#table-of-tokens
+[luxon-datetime]: https://moment.github.io/luxon/docs/class/src/datetime.js~DateTime.html
 [environment-config]: https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration#environment-variables
+[pug]: https://pugjs.org/api/getting-started.html
