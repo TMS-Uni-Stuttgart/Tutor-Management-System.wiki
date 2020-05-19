@@ -11,66 +11,38 @@ Every [release][releases] contains either a link to the current sample configura
 
 # Options
 
-The configuration object can hold three top tier properties:
+The configuration object is of type `ApplicationConfiguration`.
 
-| Option           | Required / Default | Description                                                                                                                                                                                                                                           |
-| ---------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessionTimeout` | _Default: 120_     | `Number` - The time of inactivity in **minutes** after which the session of the user times out and he/she must log in again.                                                                                                                          |
-| `database`       | **Required**       | `Object` - Configuration of the database. See below for more information.                                                                                                                                                                             |
-| `mailing`        | **Required**       | `Object` - Configuration for _nodemailer_. See below for more information. It is required if the "mailing credentials" features wants to be used. _Please note: If it is not provided the mailing service will throw an Error and a 500 is returned._ |
+## `ApplicationConfiguration`
 
-## database
+| Option           | Required / Default | Description                                                                                                                                                                                                                                                            |
+| ---------------- | ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sessionTimeout` | _Default: 120_     | `Number` - The time of inactivity in **minutes** after which the session of the user times out and he/she must log in again.                                                                                                                                           |
+| `prefix`         | _(optional)_       | `String` - Prefix of the root path the application is hosted on. If the application is hosted on the root path this setting must be omitted. Otherwise it has to be set to the prefix (ie. for the path `https://example.org/foo` this setting has to be set to `foo`) |
+| `database`       | **Required**       | `DatabaseConfiguration` - Configuration of the database. See below for more information.                                                                                                                                                                               |
+| `mailing`        | **Required**       | `MailingConfiguration` - Configuration for _nodemailer_. See below for more information. It is required if the "mailing credentials" features wants to be used. _Please note: If it is not provided the mailing service will throw an Error and a 500 is returned._    |
+
+## `DatabaseConfiguration`
 
 The following table contains the options available for the database configuration, a short description and their default value (if they are optional).
 
-| Option        | Required / Default                                             | Description                                                                                                                                                                                                                                           |
-| ------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `databaseURL` | **Required**                                                   | `String` - The URL which resolves to the database and the desired collection. Must be a MongoDB URL. _Please note: Databases other than MongoDB might work if they are compatible to mongoose. However they are not tested and officially supported._ |
-| `secret`      | **Required**                                                   | The secret used to encrypt sensitive database entries. This must be **kept secret** and it must be a non-trivial string.                                                                                                                              |
-| `maxRetries`  | _Default: 2_                                                   |                                                                                                                                                                                                                                                       | `Number` - Configures how often the server tries to establish a connection to the database while **starting** the server. If there is no connection after the maximum amount of retries the server is stopped with an error code. _Please note: Any try to connect can take up to 30s._ |
-| `config`      | _Default: `{useNewUrlParser: true, useUnifiedTopology: true}`_ | `Object` - Further configuration options provided to the MongoDB connection. For more information see the [mongoose documentation][mongoose-createconnection].                                                                                        |
+| Option        | Required / Default                                             | Description                                                                                                                                                                                                                                                                                                                  |
+| ------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `databaseURL` | **Required**                                                   | `String` - The URL which resolves to the database and the desired collection. Must be a MongoDB URL. _Please note: Databases other than MongoDB might work if they are compatible to mongoose. However they are not tested and officially supported._                                                                        |
+| `maxRetries`  | _Default: 2_                                                   |                                                                                                                                                                                                                                                                                                                              | `Number` - Configures how often the server tries to establish a connection to the database while **starting** the server. If there is no connection after the maximum amount of retries the server is stopped with an error code. _Please note: Any try to connect can take up to 30s._ |
+| `config`      | _Default: `{useNewUrlParser: true, useUnifiedTopology: true}`_ | `ConnectionOptions` - The `auth` property will not be respected. To set authentication details one must use the corresponding[environment variables][environment-config] Further configuration options provided to the MongoDB connection. For more information see the [mongoose documentation][mongoose-createconnection]. |
 
 ## mailing
 
 The following table contains the options available for the mailing configuration, a short description and their default value (if they are optional).
 | Option | Required / Default | Description |
 | --- | --- | --- |
-| `templates` | **Required** | `Object` - Must contain a `credentials` template which must be a `String`. See below for more information. |
-| `testingMode` | _Default: `false`_ | | `Boolean` - If enabled the mailing service will use the [ethereal][ethereal] service. This way emails are not actually send to the recipient but only the ethereal servers. _Please note: The email address of the recipient is still being submitted. Testing should therefore be done with non-real emails._ |
+| `testingMode` | _Default: `false`_ | `Boolean` - If enabled the mailing service will use the [ethereal][ethereal] service. This way emails are not actually send to the recipient but only the ethereal servers. _Please note: The email address of the recipient is still being submitted. Testing should therefore be done with non-real emails._ |
 | `host` | _Default: 'localhost'_ | Hostname of the IP address of the mail server. |
 | `port` | _Default: 597 or 465_ | Port used by the mail server. The default depends on the `secure` setting. |
 | `secure` | _Default: false_ | If enabled TLS is used to connect to the server. |
 |`auth`| _Default: `{ type: 'login' }`_ | The object containing the authentication information. For more information see the [authentication section][nodemailer-authentication] in the nodemailer documentation. |
 | _Others_ | _For defaults see nodemailer_ | Other configuration options. For more information see the [nodemailer documentation][nodemailer-config] |
-
-### Credentials template
-
-This template is being used for the mails containing the credentials. The following variables will be substituted with their actual values by the server on sending the mails. All variables have to be enclosed with `{{ }}`.
-
-| Variable   | Description                                |
-| ---------- | ------------------------------------------ |
-| `name`     | Name of the user which gets the email.     |
-| `username` | Username of the user which gets the email. |
-| `password` | Password of the user which gets the email. |
-
-Here is an example of such a template containing the substitute variables.
-
-<details>
-  <summary>Example template</summary>
-
-    Hello {{name}},\n
-    \n
-    these are your credentials to the Tutor-Management-System:\n
-    \n
-    Username: {{username}}\n
-    Password: {{password}}\n
-    \n
-    Please remember to change your password on the first login  as prompted.\n
-    \n
-    Best regards\n
-    TMS Admin
-
-</details>
 
 # HTML Templates
 
@@ -151,6 +123,37 @@ This template gets used on the creation of a PDF containing a list of students o
 
 </details>
 
+## Mail template
+
+**Filename: `mail.html`**
+
+This template is being used for the mails containing the credentials. The following variables will be substituted with their actual values by the server on sending the mails. All variables have to be enclosed with `{{ }}`.
+
+| Variable   | Description                                |
+| ---------- | ------------------------------------------ |
+| `name`     | Name of the user which gets the email.     |
+| `username` | Username of the user which gets the email. |
+| `password` | Password of the user which gets the email. |
+
+Here is an example of such a template containing the substitute variables.
+
+<details>
+  <summary>Example template</summary>
+
+    Hello {{name}},\n
+    \n
+    these are your credentials to the Tutor-Management-System:\n
+    \n
+    Username: {{username}}\n
+    Password: {{password}}\n
+    \n
+    Please remember to change your password on the first login  as prompted.\n
+    \n
+    Best regards\n
+    TMS Admin
+
+</details>
+
 ## Scheinexam Results Template
 
 **Filename: `scheinexam.html`**
@@ -222,11 +225,15 @@ This template gets used on the creation of a PDF containing a list of students o
 
 # Environment Variables
 
-Every `String` option can also be provided through environment variables. To use those add a `custom-environment-variables.yml` (or modify an existing one) to the `config/` folder. The file structure needs to be the same as `production.yml` (see above), however, entries which should not be configured through environment variables can be left out.
+All of the following environment variables are **required** unless stated otherwise.
 
-To enable the configuration via environment variables just provide the name of the variable used (you can choose one) as value for the key of the entry. Please note that entries which are nested in the original configuration file must be also nested in this file.
+<!-- References to links -->
 
-Any entry in an environment variable takes precedence over any entry in a configuration file. For more information see the [documentation of the used `config` package][config-files-wiki].
+| Variable           | Description                                                                                                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TMS_MONGODB_USER` | `String` - Username to log into the mongoDB.                                                                                                                                             |
+| `TMS_MONGODB_PW`   | `String` - Password to log into the mongoDB.                                                                                                                                             |
+| `TMS_SECRET`       | `String` - Secret to encrypt sensitive fields in the documents in the DB (ie names of users, ...). This secret should be created like a _secure password_ (no easy to guess words, ...). |
 
 [installation-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Installation
 [releases]: https://github.com/Dudrie/Tutor-Management-System/releases
@@ -235,4 +242,4 @@ Any entry in an environment variable takes precedence over any entry in a config
 [nodemailer-config]: https://nodemailer.com/smtp/
 [nodemailer-authentication]: https://nodemailer.com/smtp/#authentication
 [luxon-format-tokens]: https://moment.github.io/luxon/docs/manual/formatting.html#table-of-tokens
-[config-files-wiki]: https://github.com/lorenwest/node-config/wiki/Configuration-Files
+[environment-config]: https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration#environment-variables
