@@ -57,8 +57,6 @@
          restart: on-failure:1
          depends_on:
             - mongo
-         ports:
-            - 8080:8080
          networks:
             - tms_db
          volumes:
@@ -69,8 +67,6 @@
          image: mongo
          container_name: mongo
          restart: always
-         ports:
-            - 27017:27017
          networks:
             - tms_db
          environment:
@@ -78,20 +74,6 @@
             MONGO_INITDB_ROOT_PASSWORD: example
          volumes:
             - <path-to-db-data>:/data/db
-
-      mongo-express:
-         container_name: mongo_express
-         image: mongo-express
-         depends_on:
-            - mongo
-         restart: always
-         networks:
-            - tms_db
-         ports:
-            - 8081:8081
-         environment:
-            ME_CONFIG_MONGODB_ADMINUSERNAME: root
-            ME_CONFIG_MONGODB_ADMINPASSWORD: example
 
     volumes:
       db_data:
@@ -115,8 +97,6 @@ There are two possible volumes:
 
 - `<path-to-save-logs>:/tms/server/logs`: (_optional_) All produces logs will be saved in `/tms/server/logs`. If you want to have them outside the container just add a volume linking to this folder.
 
-If you are using a proxy like nginx you can omit the `ports` property from the service.
-
 ### `nginx`
 
 _Required for TLS/HTTPS and if no other proxy is being used._
@@ -128,12 +108,6 @@ If you want to use [`nginx`][nginx] but you don't have a nginx instance running 
 _Required only if no other MongoDB instance is available_
 
 Container running a MongoDB inside. This is only needed if you don't provide an other MongoDB instance. It should be in the same network as the `tms-server` container. Make sure to change `MONGO_INITDB_ROOT_USERNAME` and `MONGO_INITDB_ROOT_PASSWORD`.
-
-### `mongo-express`
-
-_Not required_
-
-Container running an administrative webinterface for a MongoDB. Make sure this container is in the same network as `mongo`. You have to set the values of `ME_CONFIG_MONGODB_ADMINUSERNAME` and `ME_CONFIG_MONGODB_ADMINPASSWORD` to the same value as the `MONGO_INITDB_ROOT_` values specified in `mongo`.
 
 # TLS / HTTPS
 
