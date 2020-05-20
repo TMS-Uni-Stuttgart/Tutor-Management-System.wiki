@@ -58,7 +58,7 @@
          depends_on:
             - mongo
          ports:
-            - '8080:8080'
+            - 8080:8080
          networks:
             - tms_db
          volumes:

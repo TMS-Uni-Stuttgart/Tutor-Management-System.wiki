@@ -32,7 +32,7 @@ The following table contains the options available for the database configuratio
 | `maxRetries`  | _Default: 2_                                                   |                                                                                                                                                                                                                                                                                                                              | `Number` - Configures how often the server tries to establish a connection to the database while **starting** the server. If there is no connection after the maximum amount of retries the server is stopped with an error code. _Please note: Any try to connect can take up to 30s._ |
 | `config`      | _Default: `{useNewUrlParser: true, useUnifiedTopology: true}`_ | `ConnectionOptions` - The `auth` property will not be respected. To set authentication details one must use the corresponding[environment variables][environment-config] Further configuration options provided to the MongoDB connection. For more information see the [mongoose documentation][mongoose-createconnection]. |
 
-## mailing
+## `MailingConfiguration`
 
 The following table contains the options available for the mailing configuration, a short description and their default value (if they are optional).
 | Option | Required / Default | Description |
