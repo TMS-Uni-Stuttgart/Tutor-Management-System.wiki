@@ -63,28 +63,27 @@ Below you find two of all possible choices:
 2. [Atom](https://atom.io/):
    The editor from GitHub is another editor which fully supports TypeScript. You can choose this editor, however, there aren't any configurations files for the atom editor at this moment available in this repository (you can include some in your PR if you want).
 
-# Docker image
+# Docker Image
 
-🛠 Work in progress
+To build a Docker image one can execute the `./build-docker-image.ts` file. This can also be achieved by executing on of the following yarn commands: `docker:build` and `docker:build:pre`. For more information see the section below.
 
-<!-- One can build a Docker image from the project by simply using one of the following commands:
+## Script parameters
 
----
-```sh
-yarn docker:build<:pre>
-```
-Will create a docker image `dudrie/tutor-management-system:latest` (or `dudrie/tutor-management-system:pre` if the prefix `:pre` is provided) by first creating the build version and then bundling everything into one image. Afterwards the image is bundled in a `.tar` file in the project root.
+The `build-docker-image.ts` script takes in the following parameters but all are _optional_. If the parameter itself needs a value the value has to be put after a `=` (ie `--version=2.0.0`). The image will be tagged with "dudrie/tutor-management-system" as a name followed by the version from the root `package.json` by default. Afterwards the image will get bundled into a `.tar` file by default.
 
----
-```sh
-yarn docker:build:image<:pre>
-```
-Will create a docker image `tutor-management-system:latest` (or `tutor-management-system:pre` if the prefix `:pre` is provided) by first creating the build version and then bundling everything into one image. This image is NOT bundled into a `.tar` file.
+| Parameter                  | Short | Description                                                                                                                 |
+| -------------------------- | ----- | --------------------------------------------------------------------------------------------------------------------------- |
+| `--no-version-in-tar-name` | -     | The generated `.tar` file will **not** contain the version of the image tag.                                                |
+| `--pre`                    | -     | If provided the image tag will get a `-pre` suffix after the version ("dudrie/tutor-management-system:2.0.1-pre")           |
+| `--skip-bundle`            | -     | The image will not get bundled into `.tar` file.                                                                            |
+| `--version=`               | `-v=` | Overrides the version used for the image tag. Must be followed by the semantic version which should be used (ie `-v=2.0.1`) |
 
----
-```sh
-yarn docker:image:tar<:pre>
-```
-Will bundle the image `tutor-management-system:latest` (or `tutor-management-system:pre` if the prefix `:pre` is provided) into a `.tar` file. This command does NOT build the image first.
+## Yarn commands
 
---- -->
+### `docker:build`
+
+This will run two commands in succession: First `yarn version` which lets one update the version of the TMS. Afterwards the `build-docker-image.ts` script gets executed without any additional parameters. One can specify all of the parameters above for this yarn command aswell.
+
+### `docker:build:pre`
+
+This will run two commands in succession: First `yarn version` which lets one update the version of the TMS. Afterwards the `build-docker-image.ts` script gets executed with the `--pre` and `--skip-bundle` parameters provided (see above). Additional parameters can be provided aswell.
