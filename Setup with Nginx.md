@@ -1,5 +1,3 @@
-🛠 Work in progress
-
 # Introduction
 
 This section covers how to set up [nginx][nginx] for the Tutor-Management-System (or your server in general). It assumes that nginx runs in a docker container as explained in the [installation guide][installation-doc].
@@ -92,9 +90,9 @@ proxy_set_header    X-Forwarded-Port    $server_port;
 
 This files contains the configurations for the Tutor-Management-System. Please remember to replace **all `<URI>` placeholders** with the correct URL or other URI under which the server is available.
 
-The example below assumes that the TMS server is running in a container called `tms-server` inside the same _docker network_ than the nginx container. If the container has a different name (in the network) change the `tms-server` occurences with the correct name aswell the correct port exposed from the TMS docker container.
+The example below assumes that the TMS server is running in a container called `tms-server` inside the same _docker network_ than the nginx container. If the container has a different name (in the network) change the `tms-server` occurences with the correct name aswell the correct port from the TMS docker container.
 
-> ⚠ Please note: Currently the client only supports being served from the root URL of a server. Hosting the client under a non-root URL will result in the client not working.
+> ⚠ Please note: If the TMS is not served from the root the `prefix` setting on the server must be configured accordingly (see [application configuration](https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration#applicationconfiguration)).
 
 ```
 upstream tms {
