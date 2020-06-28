@@ -60,7 +60,7 @@
          networks:
             - tms_db
          volumes:
-            - <path-to-config>/tms/server/config
+            - <path-to-config>:/tms/server/config
             - <path-to-save-logs>:/tms/server/logs
 
       mongo:
