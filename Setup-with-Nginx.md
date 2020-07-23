@@ -88,7 +88,7 @@ proxy_set_header    X-Forwarded-Port    $server_port;
 
 ## tms.conf
 
-This files contains the configurations for the Tutor-Management-System. Please remember to replace **all `<URI>` placeholders** with the correct URL or other URI under which the server is available.
+This files contains the configurations for the Tutor-Management-System. Please remember to replace **all `<URL>` placeholders** with the correct URL or other URI under which the server is available.
 
 The example below assumes that the TMS server is running in a container called `tms-server` inside the same _docker network_ than the nginx container. If the container has a different name (in the network) change the `tms-server` occurences with the correct name aswell the correct port from the TMS docker container.
 
