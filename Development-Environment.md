@@ -6,31 +6,37 @@ To get started you need a few development tools. The following are required to r
    **Note:** NodeJS 10.x.x might work aswell but 12.x.x is the officially supported version.
 2. Package manager [yarn](https://yarnpkg.com)
 
-While [Docker](https://docs.docker.com/install/) is not needed it helps you to set up your environment more easily. It's mostly used to spin up a MongoDB database on your system in closely to no time. If you don't use Docker you need to provide an alternative MongoDB database (_Note: Technically a `mongoose` compatible database should work aswell._) and to change the configuration in `server/config/default.yml`.
+While [Docker](https://docs.docker.com/install/) is not needed it helps you to set up your environment more easily. It's mostly used to spin up a Mongo database on your system in closely to no time. If you don't use Docker you need to provide an alternative MongoDB database (_Note: Technically any `mongoose` compatible database should work aswell._) and to change the configuration in `server/config/development.yml`.
+
+> **⚠ Make sure that you do NOT commit & push any sensitive information (ie authentication data) to the repository!**
 
 # Set up your environment
 
-After pulling your fork and creating a new branch for your issue you have to setup the development environment first. After navigating into the repository folder (and installing all of the requirements above) install all needed npm packages by running the following command (_Please note that this might take some time for the first time installing._):
+After pulling your fork and creating a new branch for your issue you have to setup the development environment first.
 
-```sh
-yarn
-```
+1. **Navigate** into the repository folder install all needed npm packages by running the following command (_Please note that this might take some time for the first time installing._):
 
-Now, you need a MongoDB for your development backend server. The explanation below covers the setup with Docker and the provided `docker-compose.yml`. To setup the database just run:
+   ```sh
+   yarn
+   ```
 
-```sh
-docker-compose up -d mongo
-```
+1. **Download** the [`docker-compose.yml` file](files/dev/docker-compose.yml) for the development. It contains two services: `mongo` and `mongo-express`.
 
-If you want to get an administrative board for your local database you can instead run:
+1. **Run** either of these two commands depending on your needs:
 
-```sh
-docker-compose up -d mongo mongo-express
-```
+   1. Just set up a mongo database:
 
-This starts the MongoDB aswell as a webinterface which connects to it. To access this interface visit [localhost:8081](localhost:8081).
+      ```sh
+      docker-compose up -d mongo
+      ```
 
-**Note:** If you want to bring your own MongoDB you can do so. However, you have to make sure to change the `server/config/default.yml` to include the configuration of your MongoDB.
+   1. If you want to also get an administrative board for your local database:
+      ```sh
+      docker-compose up -d mongo mongo-express
+      ```
+      This starts the MongoDB aswell as a webinterface which connects to it. To access this interface visit [localhost:8081](localhost:8081).
+
+**Note:** If you want to bring your own MongoDB you can do so. However, you have to make sure to change the `server/config/development.yml` to include the configuration of your MongoDB.
 
 > ⚠ **Take care to NOT commit & push files which include credentials of yours!**
 
