@@ -3,7 +3,7 @@
 Within the `tms/config/` directory containing the configuration files the following items have to be present:
 
 - `production.yml`: YAML file containing the general configuration for the server.
-- `html/`: Directory containing the HTML template files (see below).
+- `templates/`: Directory containing the [Pug](https://pugjs.org/) template files (see below).
 
 Those files can be provided through a docker volume. See the [installation guide][installation-doc] for more information.
 
@@ -15,36 +15,34 @@ The configuration object is of type `ApplicationConfiguration`.
 
 ## `ApplicationConfiguration`
 
-| Option           | Required / Default       | Description                                                                                                                                                                                                                                                            |
-| ---------------- | ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `sessionTimeout` | _Default: 120_           | `Number` - The time of inactivity in **minutes** after which the session of the user times out and he/she must log in again.                                                                                                                                           |
-| `prefix`         | _(optional, no default)_ | `String` - Prefix of the root path the application is hosted on. If the application is hosted on the root path this setting must be omitted. Otherwise it has to be set to the prefix (ie. for the path `https://example.org/foo` this setting has to be set to `foo`) |
-| `database`       | **Required**             | `DatabaseConfiguration` - Configuration of the database. See below for more information.                                                                                                                                                                               |
-| `mailing`        | **Required**             | `MailingConfiguration` - Configuration for _nodemailer_. See below for more information. It is required if the "mailing credentials" features wants to be used. _Please note: If it is not provided the mailing service will throw an Error and a 500 is returned._    |
+| Option            | Required / Default                       | Description                                                                                                                                                                                                                                                            |
+| ----------------- | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sessionTimeout`  | _Default: 120_                           | `Number` - The time of inactivity in **minutes** after which the session of the user times out and he/she must log in again.                                                                                                                                           |
+| `prefix`          | _(optional, no default)_                 | `String` - Prefix of the root path the application is hosted on. If the application is hosted on the root path this setting must be omitted. Otherwise it has to be set to the prefix (ie. for the path `https://example.org/foo` this setting has to be set to `foo`) |
+| `database`        | **Required**                             | `DatabaseConfiguration` - Configuration of the database. See below for more information.                                                                                                                                                                               |
+| `defaultSettings` | (optional, defaults see "Settings" page) | Settings to initialize parts of the server with. Those settings can also be configured through the client later on. See [Settings][settings-doc] for more information.                                                                                                 |
 
 ## `DatabaseConfiguration`
 
 The following table contains the options available for the database configuration, a short description and their default value (if they are optional).
 
-| Option        | Required / Default                                             | Description                                                                                                                                                                                                                                                                                                                  |
-| ------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `databaseURL` | **Required**                                                   | `String` - The URL which resolves to the database and the desired collection. Must be a MongoDB URL. _Please note: Databases other than MongoDB might work if they are compatible to mongoose. However they are not tested and officially supported._                                                                        |
-| `maxRetries`  | _Default: 2_                                                   |                                                                                                                                                                                                                                                                                                                              | `Number` - Configures how often the server tries to establish a connection to the database while **starting** the server. If there is no connection after the maximum amount of retries the server is stopped with an error code. _Please note: Any try to connect can take up to 30s._ |
+| Option        | Required / Default                                             | Description                                                                                                                                                                                                                                                                                                                   |
+| ------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `databaseURL` | **Required**                                                   | `String` - The URL which resolves to the database and the desired collection. Must be a MongoDB URL. _Please note: Databases other than MongoDB might work if they are compatible to mongoose. However they are not tested and officially supported._                                                                         |
+| `maxRetries`  | _Default: 2_                                                   |                                                                                                                                                                                                                                                                                                                               | `Number` - Configures how often the server tries to establish a connection to the database while **starting** the server. If there is no connection after the maximum amount of retries the server is stopped with an error code. _Please note: Any try to connect can take up to 30s._ |
 | `config`      | _Default: `{useNewUrlParser: true, useUnifiedTopology: true}`_ | `ConnectionOptions` - The `auth` property will not be respected. To set authentication details one must use the corresponding [environment variables][environment-config] Further configuration options provided to the MongoDB connection. For more information see the [mongoose documentation][mongoose-createconnection]. |
 
-## `MailingConfiguration`
+# Environment Variables
 
-The following table contains the options available for the mailing configuration, a short description and their default value (if they are optional).
-| Option | Required / Default | Description |
-| --- | --- | --- |
-| `testingMode` | _Default: `false`_ | `Boolean` - If enabled the mailing service will use the [ethereal][ethereal] service. This way emails are not actually send to the recipient but only the ethereal servers. _Please note: The email address of the recipient is still being submitted. Testing should therefore be done with non-real emails._ |
-| `host` | _Default: 'localhost'_ | Hostname of the IP address of the mail server. |
-| `port` | _Default: 597 or 465_ | Port used by the mail server. The default depends on the `secure` setting. |
-| `secure` | _Default: false_ | If enabled TLS is used to connect to the server. |
-|`auth`| _Default: `{ type: 'login' }`_ | The object containing the authentication information. For more information see the [authentication section][nodemailer-authentication] in the nodemailer documentation. |
-| _Others_ | _For defaults see nodemailer_ | Other configuration options. For more information see the [nodemailer documentation][nodemailer-config] |
+All of the following environment variables are **required** unless stated otherwise.
 
-# PUG Templates
+| Variable           | Description                                                                                                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TMS_MONGODB_USER` | `String` - Username to log into the mongoDB.                                                                                                                                             |
+| `TMS_MONGODB_PW`   | `String` - Password to log into the mongoDB.                                                                                                                                             |
+| `TMS_SECRET`       | `String` - Secret to encrypt sensitive fields in the documents in the DB (ie names of users, ...). This secret should be created like a _secure password_ (no easy to guess words, ...). |
+
+# Pug Templates
 
 The Tutor-Management-System can generate various PDFs. These can be configured using the following templates. The templates must be inside an `templates/` folder inside the `config/` folder. All templates use the [pug template engine][pug] and variables which will get substituted by the corresponding value on PDF generation. Every template section contains a description on it's usage, the variables used inside and an example. Please note that the templates do NOT need a `html`, `body` or `head` because they will be inserted into a body during PDF generation.
 
@@ -234,19 +232,8 @@ Here is an example of such a template containing the substitute variables.
 
 </details>
 
-# Environment Variables
-
-All of the following environment variables are **required** unless stated otherwise.
-
-<!-- References to links -->
-
-| Variable           | Description                                                                                                                                                                              |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `TMS_MONGODB_USER` | `String` - Username to log into the mongoDB.                                                                                                                                             |
-| `TMS_MONGODB_PW`   | `String` - Password to log into the mongoDB.                                                                                                                                             |
-| `TMS_SECRET`       | `String` - Secret to encrypt sensitive fields in the documents in the DB (ie names of users, ...). This secret should be created like a _secure password_ (no easy to guess words, ...). |
-
 [installation-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Installation
+[installation-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Settings
 [releases]: https://github.com/Dudrie/Tutor-Management-System/releases
 [mongoose-createconnection]: https://mongoosejs.com/docs/connections.html
 [ethereal]: https://ethereal.email/
