@@ -1,0 +1,36 @@
+version: "3.1"
+services:
+  mongo:
+    image: mongo
+    container_name: mongo
+    restart: always
+    networks:
+      - tms_db
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_USER}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD}
+    volumes:
+      # Replace with the path to the folder in which the db-files should be persisted.
+      - <path-to-DB-FOLDER>:/data/db
+
+  tms-server:
+    image: dudrie/tutor-management-system:latest
+    container_name: tms-server
+    restart: on-failure:1
+    depends_on:
+      - mongo
+    networks:
+      - tms_db
+    environment:
+      TMS_MONGODB_USER: ${MONGO_USER}
+      TMS_MONGODB_PW: ${MONGO_PASSWORD}
+      TMS_SECRET: ${TMS_SECRET}
+    volumes:
+      # Replace with the path to the folder containing the configuration and template files of the TMS.
+      - <path-to-CONFIG>:/tms/server/config
+
+volumes:
+  db_data:
+
+networks:
+  tms_db:

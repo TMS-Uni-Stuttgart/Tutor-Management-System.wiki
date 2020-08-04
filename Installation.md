@@ -5,109 +5,86 @@
 
 # Installation
 
-1. Download the image from the [release section](https://github.com/Dudrie/Tutor-Management-System/releases).
+## Prerequisites
 
-2. Download the [sample configuration][sample-config-file]. See [Sample config](#sample-config) below for more information.
+Make sure the [Docker](https://docs.docker.com/install/) is properly installed. The Tutor-Management-System is served as one Docker image from the [docker hub][docker-image].
 
-3. Unzip both downloaded files into the same folder. Open a command shell in that folder afterwards.
+## Step-by-Step
 
-4. Adjust the `docker-compose.yml` by removing all services you don't want to use.
+This Step-by-Step guide uses docker-compose to set up the containers. You can find a sample [`docker-compose.yml` file here][docker-compose-file].
 
-5. Adjust the server's configuration in `config/production.yml`:
+However, if you want to use `docker` commands instead you can find a list of those [below](#commands) aswell.
 
-   - `databaseURL`: This needs to point to a MongoDB database which the server should use.
-   - `secret`: Secret to use for encryption.
-   - `config`: Contains the configuration for the MongoDB - mainly the `user` and `password` which the server should use to authenticate.
-     > While the most important configuration changes will be described here please have a look at the [configuration documentation][config-doc] for a complete overview.
+> ⚠ If you are on a machine that requires manually starting the docker engine do so now.
 
-   > If you want to use environment variables instead have a look at the [environment variables section][config-doc-env-vars] of the configuration documentation.
+1. **Download** all configuration files as stated in the "Configuration" section of the [latest release][latest-release] (or the release you want to use).
 
-6. Start the server (and all of the other wanted services) with
+1. **Unzip** the downloaded configuration files into a folder of your choice. The Step-by-Step guide assumes it is called `config/`.
 
-   ```sh
-   docker-compose up -d
-   ```
+   Those files contain a configuration file and some template files. For more information read the [Configuration][config-doc] page on this wiki.
 
-7. The container listens (if you did not omit the `ports` property) to the port `8443`. It should be available if the start up was successful.
+   > 💡 All important adjustments you have to make are described here as well.
 
-# docker-compose file
+1. **Download** the [`docker-compose.yml` file][docker-compose-file] from this wiki.
 
-<details>
-   <summary>docker-compose.yml</summary>
+1. **Adjust** the `docker-compose.yml` file:
 
-    version: '3.1'
-    services:
-      nginx:
-         container_name: nginx
-         hostname: nginx
-         image: nginx
-         depends_on:
-            - tms-server
-         ports:
-            - 80:80
-            - 443:443
-         networks:
-            - proxy_network
-         volumes:
-            - ./nginx:/etc/nginx
+   1. **Replace** `<path-to-CONFIG>` with the _relative_ path to the `config/` folder (from the `docker-compose.yml`). Leave the destination side _untouched_!
 
-      tms-server:
-         image: dudrie/tutor-management-system:<version>
-         container_name: tms-server
-         restart: on-failure:1
-         depends_on:
-            - mongo
-         networks:
-            - tms_db
-         volumes:
-            - <path-to-config>:/tms/server/config
-            - <path-to-save-logs>:/tms/server/logs
+   1. **Replace** `<path-to-DB-FOLDER>` with the _relative_ path (from the `docker-compose.yml`) to the folder you want to store your database data in.
 
-      mongo:
-         image: mongo
-         container_name: mongo
-         restart: always
-         networks:
-            - tms_db
-         environment:
-            MONGO_INITDB_ROOT_USERNAME: root
-            MONGO_INITDB_ROOT_PASSWORD: example
-         volumes:
-            - <path-to-db-data>:/data/db
+      > ⚠ Make sure the path you enter is **writeable**! If it is not (or you omit volume from the mongo container) the database data will **NOT** be persistent on the host and therefore can be lost!
 
-    volumes:
-      db_data:
+   1. **Add** the nginx service as described in the [nginx Service section](#nginx-service). More information can also be found in the [Setup with nginx section][setup-with-nginx]of this wiki. Nginx (or a similar proxy) is the recommand way to setup HTTPS for the Tutor-Management-System.
 
-    networks:
-      tms_db:
+      > 💡 If you already have a running nginx or want to use a different proxy you can skip this step.
 
-</details>
+      > ⚠ It is highly recommended that you properly setup TSL/HTTPS for the TMS in either way.
 
-This is a sample docker-compose file. It includes four services. However if you don't need all of them you can remove the not needed ones:
+   1. (optional) **Replace** the `latest` version tag on the `dudrie/tutor-management-system` image with the version you want to us e _if you want to use a different version than the latest one_.
 
-### `tms-server`
+      > 💡 Changing the version tag makes future updates easier.
 
-**Required**
+1. **Start** all services This will create all containers of the services on the first start.
 
-This is the container which the TMS will run in. Please replace `<version>` with the version tag you want to use. You can omit the tag (including the `:` after the name of the image), however, [updating][update-doc] the image will be easier if a tag is provided.
+   1. **Open** a terminal and navigate to the folder containing the `docker-compose.yml`.
 
-There are two possible volumes:
+   1. **Export** the following environment variables in the terminal:
 
-- `<path-to-config>:/tms/server/config`: (**required**) The complete configuration folder has to be put in `/tms/server/config` for the server to be able to use it. It must contain a `production.yml` next to other files. For more information see the [configuration documentation][config-doc]. A sample configuration can be found as specified in the [release notes][release-notes] of the used version.
+      > ⚠ They must be **exported** or else the docker-compose child process will not have access to them.
 
-- `<path-to-save-logs>:/tms/server/logs`: (_optional_) All produces logs will be saved in `/tms/server/logs`. If you want to have them outside the container just add a volume linking to this folder.
+      | Env-Variable     | Purpose                                                                            |
+      | ---------------- | ---------------------------------------------------------------------------------- |
+      | `MONGO_USER`     | Username used to authenticate on the MongoDB.                                      |
+      | `MONGO_PASSWORD` | Password used to authenticate on the MongoDB.                                      |
+      | `TMS_SECRET`     | Secret to use to encrypt and decrypt sensitive database entries. **Keep it safe!** |
 
-### `nginx`
+   1. **Run** the following command to create and start all the containers:
 
-_Required for TLS/HTTPS and if no other proxy is being used._
+      ```shell
+      sudo docker-compose up
+      ```
 
-If you want to use [`nginx`][nginx] but you don't have a nginx instance running you can use this service as a baseline. For more information see the [Setup with nginx][setup-with-nginx] guide.
+   1. **Check** that the presented logs do **NOT** contain any errors and that all services start successfully.
 
-### `mongo`
+   1. (optional) **Stop** all containers by quitting the process (`Ctrl + C`).
 
-_Required only if no other MongoDB instance is available_
+   1. (optional) **Restart** all containers with the following command (please note the additional `-d`). This time the terminal will not hook into the container logs.
+      ```shell
+      sudo docker-compose up -d
+      ```
 
-Container running a MongoDB inside. This is only needed if you don't provide an other MongoDB instance. It should be in the same network as the `tms-server` container. Make sure to change `MONGO_INITDB_ROOT_USERNAME` and `MONGO_INITDB_ROOT_PASSWORD`.
+### docker-compose
+
+Here is the `docker-compose.yml` file used in the Step-by-Step guide: [`docker-compose.yml` file][docker-compose-file]
+
+### commands
+
+🛠 Work in progress
+
+### nginx Service
+
+This service is required for TLS/HTTPS (and if no other proxy is used). More information on the setup process of nginx with the TMS can be found in the [Setup with nginx section][setup-with-nginx] of this wiki.
 
 # TLS / HTTPS
 
@@ -115,15 +92,13 @@ The TMS server itself does NOT support TLS / HTTPS. The reason why TLS did not (
 
 If your server does not already use a proxy you should consider adding one. For more information on how to setup TMS with nginx see the [Setup with Nginx guide][setup-with-nginx].
 
-However if you cannot (or don't want to) use a proxy on your server you can add the TLS support for the NestJS in a forked version of the repository following the [NestJS HTTPS guide][nestjs-https-guide].
-
-<!-- References -->
+However if you cannot (or do not want to) use a proxy on your server you can add the TLS support for the NestJS in a forked version of the repository following the [NestJS HTTPS guide][nestjs-https-guide].
 
 [config-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration
-[update-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Updating
-[config-doc-env-vars]: https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration#Environment-variables
-[release-notes]: https://github.com/Dudrie/Tutor-Management-System/releases
-[sample-config-file]: https://github.com/Dudrie/Tutor-Management-System/releases/download/v1.3.0/config-sample.zip
-[setup-with-nginx]: https://github.com/Dudrie/Tutor-Management-System/wiki/Setup-with-Nginx
-[nginx]: https://www.nginx.com/
+[docker-compose-file]: files/docker-compose.yml
+[docker-image]: https://hub.docker.com/repository/docker/dudrie/tutor-management-system
+[latest-release]: https://github.com/Dudrie/Tutor-Management-System/releases/latest
+[mongo-docker]: https://hub.docker.com/_/mongo
 [nestjs-https-guide]: https://docs.nestjs.com/faq/multiple-servers#https
+[nginx]: https://www.nginx.com/
+[setup-with-nginx]: https://github.com/Dudrie/Tutor-Management-System/wiki/Setup-with-Nginx
