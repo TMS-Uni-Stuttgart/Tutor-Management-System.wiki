@@ -107,4 +107,4 @@ If you want to use different docker-compose files for nginx and the TMS follow t
 [installation-doc-step-by-step]: https://github.com/Dudrie/Tutor-Management-System/wiki/Installation#step-by-step
 [lets-encrypt]: https://letsencrypt.org/
 [nginx]: https://www.nginx.com/
-[nginx-sample-files]: files/nginx_sample.zip
+[nginx-sample-files]: files/nginx-sample.zip
