@@ -35,7 +35,7 @@ However, if you want to use `docker` commands instead you can find a list of tho
 
       > ⚠ Make sure the path you enter is **writeable**! If it is not (or you omit volume from the mongo container) the database data will **NOT** be persistent on the host and therefore can be lost!
 
-   1. **Add** the nginx service as described in the [nginx Service section](#nginx-service). More information can also be found in the [Setup with nginx section][setup-with-nginx] of this wiki. Nginx (or a similar proxy) is the recommand way to setup HTTPS for the Tutor-Management-System.
+   1. **Add** the nginx service as described in the [Setup with nginx section][setup-with-nginx] of this wiki. Nginx (or a similar proxy) is the recommand way to setup HTTPS for the Tutor-Management-System.
 
       > 💡 If you already have a running nginx or want to use a different proxy you can skip this step.
 
@@ -83,10 +83,6 @@ Here is the `docker-compose.yml` file used in the Step-by-Step guide: [`docker-c
 <!-- TODO: Add docker commands -->
 
 🛠 Work in progress
-
-### nginx Service
-
-This service is required for TLS/HTTPS (and if no other proxy is used). More information on the setup process of nginx with the TMS can be found in the [Setup with nginx section][setup-with-nginx] of this wiki.
 
 # TLS / HTTPS
 
