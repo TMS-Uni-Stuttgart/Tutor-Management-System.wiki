@@ -20,6 +20,7 @@ services:
     depends_on:
       - mongo
     networks:
+      - proxy_network
       - tms_db
     environment:
       TMS_MONGODB_USER: ${MONGO_USER}
@@ -34,3 +35,4 @@ volumes:
 
 networks:
   tms_db:
+  proxy_network:

@@ -1,135 +1,110 @@
 # Introduction
 
-This section covers how to set up [nginx][nginx] for the Tutor-Management-System (or your server in general). It assumes that nginx runs in a docker container as explained in the [installation guide][installation-doc].
+This section covers how to set up [nginx][nginx] for the Tutor-Management-System (or your server in general). As for the installation itself docker is required because this setup steps through setting up a docker container running nginx. Furthermore the steps assume you use docker-compose to set up the nginx container but you can find the corresponding commands [below](#commands).
 
-# Folder structure
+# Step-by-Step
 
-Create a folder `nginx/` and make sure that it is mounted in the `/etc/nginx` path as a volumne in the nginx container. While the inner structure of the `nginx/` folder is up to you this guide assumes the following one:
+This sections should be considered a part of the [installation guide][installation-guide].
+It assumes that you use docker-compose to manage the setup of all required containers.
 
-```
-- nginx/
-  - conf.d/
-    - sites-available/
-      + tms.conf
-    - sites-enabled/
-      + tms.conf (symbolic link)
-  + common_location.conf
-  + common.conf
-  + nginx.conf
-  + ssl.conf
-```
+However, if you want to use `docker` commands instead you can find a list of those [below](#commands) aswell.
 
-Furthermore one needs a `ssl/` folder containing the certificats and keys.
+1. **Download** the sample nginx configuration files [from the wiki][nginx-sample-files].
 
-# File contents
+1. **Unzip** the downloaded files into a folder of your choice. The Step-by-Step guide assumes it is called `nginx/`.
 
-This section covers the different `.conf` files, their contents and a short description of each. All of the presented content is the bare minimum required to run the Tutor-Management-System with the nginx proxy. However, nginx provides more configuration options which are not covered here. For more information refer to the [nginx documentatio][nginx] on their website.
+   Those files contain a `nginx.conf` file and a `sites/` folder with more `*.conf` files and folders in it.
+   They contain a tested default configuration that works on most systems out-of-the-box.
 
-## nginx.conf
+   > ⚠ Make sure you do **NOT** put the `nginx/` folder in the `config/` folder used for the TMS itself.
 
-This file sets up the general nginx configuration.
+1. **Verify** that you have the following folder and files present:
 
-```
-events {
-  worker_connections  1024;  ## Default: 1024
-}
+   ```
+   - nginx/
+   |--+ certs/ (empty folder)
+   |--| sites/
+      |--| sites-available/
+      |--|--+ tms.conf
+      |--+ sites-enabled/ (empty folder)
+      |--+ common_location.conf
+      |--+ common.conf
+      |--+ nginx.conf
+      |--+ ssl.conf
+   ```
 
-http {
-  include /etc/nginx/conf.d/sites-enabled/*.conf;
-}
-```
+1. **Gather** your SSL certificates and put them in a folder which can be mounted into the docker container. This Step-by-Step guide assumes they are in the `certs/` folder shown above.
 
-## ssl.conf
+   > 💡 If you do not have an certificates you can use ones from the CA [Let's Encrypt][lets-encrypt].
 
-<!-- TODO: Replace the paths to the keys / certs with variables. -->
+1. **Open** the `tms.conf` file and make the following adjustments:
 
-The content of this file will be included in the configuration of every site that should use TLS.
+   1. **Replace** _all_ `<URL>` occurences with the url (without protocol!) of your server
+      \_For example: Your TMS instance has the URL `https://my-tms-instance.de` you only put `my-tms-instance.de` there.
 
-```
-ssl_protocols               TLSv1 TLSv1.1 TLSv1.2;
-ssl_ecdh_curve              secp384r1;
-ssl_ciphers                 "ECDHE-RSA-AES256-GCM-SHA512:DHE-RSA-AES256-GCM-SHA512:ECDHE-RSA-AES256-GCM-SHA384:DHE-RSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-SHA384 OLD_TLS_ECDHE_ECDSA_WITH_CHACHA20_POLY1305_SHA256 OLD_TLS_ECDHE_RSA_WITH_CHACHA20_POLY1305_SHA256";
-ssl_prefer_server_ciphers   on;
-ssl_dhparam                 /etc/nginx/dhparams.pem;
-ssl_certificate             /etc/ssl/private/fullchain.pem;
-ssl_certificate_key         /etc/ssl/private/privkey.pem;
-ssl_session_timeout         10m;
-ssl_session_cache           shared:SSL:10m;
-ssl_session_tickets         off;
-ssl_stapling                on;
-ssl_stapling_verify         on;
-```
+      > ⚠ If the TMS instance should be reachable through several URLs you can put all in there seperated with **spaces**, for example:
 
-## common.conf
+      ```
+      server_name www.my-tms-instance.de my-tms-instance.de other-url.com;
+      ```
 
-The content of this file will be included in the configuration for the sites handled by this proxy. This way common configuration settings do not need to be repeated.
+   1. **Replace** `<PUBLIC_KEY>` with the _absolute_ path the public key will be _in the container_. For the example docker-compose service and folders this would be
 
-```
-add_header Strict-Transport-Security    "max-age=31536000; includeSubDomains" always;
-add_header X-Frame-Options              SAMEORIGIN;
-add_header X-Content-Type-Options       nosniff;
-add_header X-XSS-Protection             "1; mode=block";
-```
+      ```
+      ssl_certificate /etc/nginx/certs/fullchain.pem;
+      ```
 
-## common_location.conf
+   1. **Replace** `<PRIVATE>` with the _absolute_ path the private key will be _in the container_. For the example docker-compose service and folders this would be
 
-The content of this file will be included in the configurations of the different locations of the sites. This way common configuration settings do not need to be repeated.
+      ```
+      ssl_certificate_key /etc/nginx/certs/privkey.pem;
+      ```
 
-```
-proxy_set_header    X-Real-IP           $remote_addr;
-proxy_set_header    X-Forwarded-For     $proxy_add_x_forwarded_for;
-proxy_set_header    X-Forwarded-Proto   $scheme;
-proxy_set_header    Host                $host;
-proxy_set_header    X-Forwarded-Host    $host;
-proxy_set_header    X-Forwarded-Port    $server_port;
-```
+   1. **Verify** that the URL in the location `/` after `proxy_pass` matches the name of the TMS container followed by the port the server listens on (by default the name is `tms-server` and the port is `8080`).
+      > ⚠ Please note that the tms-server container does **NOT** need to expose the port to the public. The nginx container and the tms-server container just need to be in the same docker network (see below).
 
-## tms.conf
+1. **Add** the nginx service to your docker-compose file used during the installation. You can find the service in [this sample docker-compose file][docker-compose-file].
 
-This files contains the configurations for the Tutor-Management-System. Please remember to replace **all `<URL>` placeholders** with the correct URL or other URI under which the server is available.
+   > 💡 If you do _not_ want to put the nginx and the tms in the same docker-compose file you can find an explanation on how to do so [below](#using-two-docker-compose-files).
 
-The example below assumes that the TMS server is running in a container called `tms-server` inside the same _docker network_ as the nginx container. If the container has a different name (in the network) change the `tms-server` occurences with the correct name aswell as the correct port from the TMS docker container.
+   > ⚠ Make sure that the mounted folders match the ones you want to mount (ie your folders have different names than this Step-by-Step guide assumes).
 
-> ⚠ Please note: If the TMS is not served from the root the `prefix` setting on the server must be configured accordingly (see [application configuration](https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration#applicationconfiguration)).
+1. **Proceed** with the rest of the [installation guide][installation-doc-step-by-step].
 
-```
-upstream tms {
-  server tms-server:8080;
-}
+## Using two docker-compose files
 
-server {
-  listen 80;
-  server_name <URL>;
+If you want to use different docker-compose files for nginx and the TMS follow these additional steps to get both containers into the same network:
 
-  return 301 https://$host$request_uri;
-}
+1. **Create** a new docker network called "proxy_network" by running:
 
-server {
-  listen 443 ssl;
-  server_name <URL>;
+   ```shell
+   docker network create proxy_network
+   ```
 
-  include       /etc/nginx/common.conf;
-  include       /etc/nginx/ssl.conf;
+   > 💡 You can change the name to be what-ever you like but remember it for later.
 
-  location / {
-    include /etc/nginx/common_location.conf;
-    proxy_pass http://tms-server:8080;
-  }
-}
+1. **Change** the `proxy_network` property in the `networks` section of **both** docker-compose files to be like this:
 
-server {
-  listen 8443 ssl;
-  server_name <URL>;
+   ```yml
+   networks:
+     proxy_network:
+       external:
+         name: proxy_network
+   ```
 
-  include       /etc/nginx/common.conf;
-  include       /etc/nginx/ssl.conf;
+   > 💡 If you changed the name make sure to change the value of the `name` **attribute** accordingly.
 
-  location / {
-    include /etc/nginx/common_location.conf;
-    proxy_pass http://tms-server:8080;
-  }
-}
-```
+## Commands
 
-[nginx]: https://www.nginx.com/
+<!-- TODO: Add docker commands -->
+
+🛠 Work in progress
+
+<!-- LINKS -->
+
+[docker-compose-file]: files/docker-compose-nginx.yml
 [installation-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Installation
+[installation-doc-step-by-step]: https://github.com/Dudrie/Tutor-Management-System/wiki/Installation#step-by-step
+[lets-encrypt]: https://letsencrypt.org/
+[nginx]: https://www.nginx.com/
+[nginx-sample-files]: files/nginx_sample.zip

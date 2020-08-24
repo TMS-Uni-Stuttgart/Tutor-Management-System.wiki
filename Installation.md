@@ -78,7 +78,9 @@ However, if you want to use `docker` commands instead you can find a list of tho
 
 Here is the `docker-compose.yml` file used in the Step-by-Step guide: [`docker-compose.yml` file][docker-compose-file]
 
-### commands
+### Commands
+
+<!-- TODO: Add docker commands -->
 
 🛠 Work in progress
 
