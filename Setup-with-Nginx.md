@@ -105,7 +105,7 @@ If you want to use different docker-compose files for nginx and the TMS follow t
 - **Create** the nginx container (_without_ starting it):
 
   ```shell
-  docker create --name nginx --restart always -p 80:80 -p 433:433 --net proxy_network -v $PWD/nginx/nginx.conf:/etc/nginx/nginx.conf -v $PWD/nginx/sites:/etc/nginx/sites -v $PWD/nginx/certs:/etc/nginx/certs nginx '/bin/sh -c ''while :; do sleep 6h & wait $${!}; nginx -s reload; done & nginx -g "daemon off;"'''
+  docker create --name nginx --restart always -p 80:80 -p 433:433 --net proxy_network -v $PWD/nginx/nginx.conf:/etc/nginx/nginx.conf -v $PWD/nginx/sites:/etc/nginx/sites -v $PWD/nginx/certs:/etc/nginx/certs nginx
   ```
 
   > ⚠ Please note: If you renamed the `nginx/` and/or `certs/` folder make sure to adjust the corresponding volumes (`-v`) accordingly. All paths must be _absolute_ paths.
