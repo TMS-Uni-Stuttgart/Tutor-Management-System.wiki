@@ -5,9 +5,14 @@
 
 # Installation
 
-## Prerequisites
+## Information about `sudo`
 
-Make sure the [Docker](https://docs.docker.com/install/) is properly installed. The Tutor-Management-System is served as one Docker image from the [docker hub][docker-image].
+If you need to run docker (and docker-compose) with sudo right you have to prefix all following `docker-compose` and `docker` commands with `sudo`.
+Furthermore keep in mind to add the `-E` flag to the `sudo` command if the docker or docker-compose rely on environment variables so those get passed down, for example:
+
+```shell
+sudo -E docker-compose up
+```
 
 ## Step-by-Step
 
@@ -80,9 +85,35 @@ Here is the `docker-compose.yml` file used in the Step-by-Step guide: [`docker-c
 
 ### Commands
 
-<!-- TODO: Add docker commands -->
+- **Create** a network for the MongoDB and the TMS containers:
 
-🛠 Work in progress
+  ```shell
+  docker network create tms_db
+  ```
+
+- (optional) **Create** a network for the nginx and the TMS containers (if not already done in the Setup with nginx part):
+
+  ```shell
+  docker network create proxy_network
+  ```
+
+- **Create** the MongoDB container and starting it:
+
+  > ⚠ Remember to replace `<path-to-DB-FOLDER>` with the **absolute** path to the folder in which you want the database data to be stored in.
+
+  ```shell
+  docker run --name mongo --restart always --net tms_db -e MONGO_INITDB_ROOT_USERNAME=$MONGO_USER -e MONGO_INITDB_ROOT_PASSWORD=$MONGO_PASSWORD -v <path-to-DB-FOLDER>:/data/db -d mongo
+  ```
+
+* **Create** the TMS container and starting it:
+
+  > ⚠ Remember to replace `<path-to-CONFIG>` with the **absolute** path to the folder containing the config files for the TMS.
+
+  > 💡 If you do not want to use the `proxy_network` you can remove the `--net proxy_network` part. But keep in mind that the nginx container and the TMS container will not be in the same network afterwards.
+
+  ```shell
+  docker run --name tms-server --restart on-failure:1 --net tms_db --net proxy_network -e TMS_MONGODB_USER=$MONGO_USER -e TMS_MONGODB_PW=$MONGO_PASSWORD -e TMS_SECRET=$TMS_SECRET -v <path-to-CONFING>:/tms/server/config dudrie/tutor-management-system
+  ```
 
 # TLS / HTTPS
 
