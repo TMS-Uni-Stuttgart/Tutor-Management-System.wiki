@@ -17,6 +17,9 @@ services:
     image: dudrie/tutor-management-system:latest
     container_name: tms-server
     restart: on-failure:1
+    cap_add:
+      # This one is needed so puppeteer properly works inside the container (see: https://developers.google.com/web/tools/puppeteer/troubleshooting#tips)
+      - SYS_ADMIN
     depends_on:
       - mongo
     networks:
