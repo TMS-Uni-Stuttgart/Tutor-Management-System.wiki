@@ -34,6 +34,10 @@ However, if you want to use `docker` commands instead you can find a list of tho
 
 1. **Adjust** the `docker-compose.yml` file:
 
+   1. **Replace** `<version>` on the with the version you want to use. You can also use `latest` as a tag but this makes updating the version harder in future.
+
+      > 💡 You can find a list of the available versions [here][docker-image-versions].
+
    1. **Replace** `<path-to-CONFIG>` with the _relative_ path to the `config/` folder (from the `docker-compose.yml`). Leave the destination side _untouched_!
 
    1. **Replace** `<path-to-DB-FOLDER>` with the _relative_ path (from the `docker-compose.yml`) to the folder you want to store your database data in.
@@ -112,7 +116,7 @@ Here is the `docker-compose.yml` file used in the Step-by-Step guide: [`docker-c
   > 💡 If you do not want to use the `proxy_network` you can remove the `--net proxy_network` part. But keep in mind that the nginx container and the TMS container will not be in the same network afterwards.
 
   ```shell
-  docker run --name tms-server --restart on-failure:1 --net tms_db --net proxy_network -e TMS_MONGODB_USER=$MONGO_USER -e TMS_MONGODB_PW=$MONGO_PASSWORD -e TMS_SECRET=$TMS_SECRET -v <path-to-CONFING>:/tms/server/config dudrie/tutor-management-system
+  docker run --name tms-server --restart on-failure:1 --net tms_db --net proxy_network -e TMS_MONGODB_USER=$MONGO_USER -e TMS_MONGODB_PW=$MONGO_PASSWORD -e TMS_SECRET=$TMS_SECRET -v <path-to-CONFING>:/tms/server/config ghcr.io/dudrie/tutor-management-system
   ```
 
 # TLS / HTTPS
@@ -125,7 +129,7 @@ However if you cannot (or do not want to) use a proxy on your server you can add
 
 [config-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration
 [docker-compose-file]: files/docker-compose.yml
-[docker-image]: https://hub.docker.com/repository/docker/dudrie/tutor-management-system
+[docker-image-versions]: https://github.com/users/Dudrie/packages/container/tutor-management-system/versions
 [latest-release]: https://github.com/Dudrie/Tutor-Management-System/releases/latest
 [mongo-docker]: https://hub.docker.com/_/mongo
 [nestjs-https-guide]: https://docs.nestjs.com/faq/multiple-servers#https

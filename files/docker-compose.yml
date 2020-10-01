@@ -14,7 +14,8 @@ services:
       - <path-to-DB-FOLDER>:/data/db
 
   tms-server:
-    image: dudrie/tutor-management-system:latest
+    # Adjust the image with the version you want to use. If you do not use 'latest' updating the container will be easier in the future.
+    image: ghcr.io/dudrie/tutor-management-system:<version>
     container_name: tms-server
     restart: on-failure:1
     cap_add:

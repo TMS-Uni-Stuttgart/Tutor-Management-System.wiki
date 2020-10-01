@@ -15,7 +15,7 @@ To update an existing version of the TMS on your docker just follow the steps be
    1.2 If **no** version tag is used: Run the following command to update the local `latest` image:
 
    ```sh
-   docker pull dudrie/tutor-management-system:latest
+   docker pull ghcr.io/dudrie/tutor-management-system:latest
    ```
 
    > ⚠ Please refer to the "Configuration" section of the corresponding [release](https://github.com/Dudrie/Tutor-Management-System/releases) to check if the configuration files have been updated and if any changes are required.
