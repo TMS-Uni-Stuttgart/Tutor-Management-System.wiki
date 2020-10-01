@@ -5,9 +5,9 @@ Within the `tms/config/` directory containing the configuration files the follow
 - `production.yml`: YAML file containing the general configuration for the server.
 - `templates/`: Directory containing the [Pug](https://pugjs.org/) template files (see below).
 
-Those files can be provided through a docker volume. See the [installation guide][installation-doc] for more information.
+Those files are provided through a docker volume. See the [installation guide][installation-doc] for more information.
 
-Every [release][releases] contains either a link to the current sample configuration or a sample configuration itself. If it contains the later, the server configuration might need an update according to the _Configuration_ section of the release.
+Every [release][releases] contains either a link to the current sample configuration or a sample configuration itself. If it contains the later the server configuration might need an update according to the _Configuration_ section of the release.
 
 # Options
 
@@ -233,7 +233,7 @@ Here is an example of such a template containing the substitute variables.
 </details>
 
 [installation-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Installation
-[installation-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Settings
+[settings-doc]: https://github.com/Dudrie/Tutor-Management-System/wiki/Settings
 [releases]: https://github.com/Dudrie/Tutor-Management-System/releases
 [mongoose-createconnection]: https://mongoosejs.com/docs/connections.html
 [ethereal]: https://ethereal.email/
