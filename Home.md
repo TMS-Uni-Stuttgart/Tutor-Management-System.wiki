@@ -8,7 +8,7 @@ Here you can find more information on how to
 
 the TMS.
 
-If you want to help developing the TMS you can find more information on [how to setup your development environment][dev-env] here aswell.
+If you want to help developing the TMS you can find more information on [how to setup your development environment][dev-env] and on [how to fork the repository][fork-repo] here aswell.
 
 > ⚠ The information in this Wiki are related to the Version 2 of the TMS. Previous versions are **not** covered anymore by this Wiki.
 
@@ -18,3 +18,4 @@ If you want to help developing the TMS you can find more information on [how to 
 [update]: https://github.com/Dudrie/Tutor-Management-System/wiki/Updating
 [config]: https://github.com/Dudrie/Tutor-Management-System/wiki/Configuration
 [dev-env]: https://github.com/Dudrie/Tutor-Management-System/wiki/Development-Environment
+[fork-repo]: https://github.com/Dudrie/Tutor-Management-System/wiki/Fork

@@ -1,3 +1,11 @@
+# Fork the repository
+
+First, you need to create a fork of the repository.
+This can be done by clicking on the `Fork`-Button on the upper right of the repository.
+More information on forking can be found in the [official GitHub guides](https://docs.github.com/en/free-pro-team@latest/github/getting-started-with-github/fork-a-repo).
+
+In addition you need to change a few things regarding the used actions inside the repository. Please follow the guide in the [Fork section][fork-doc] of this wiki.
+
 # Requirements
 
 To get started you need a few development tools. The following are required to run and test your changes locally:
@@ -93,3 +101,5 @@ This will run two commands in succession: First `yarn version` which lets one up
 ### `docker:build:pre`
 
 This will run two commands in succession: First `yarn version` which lets one update the version of the TMS. Afterwards the `build-docker-image.ts` script gets executed with the `--pre` and `--skip-bundle` parameters provided (see above). Additional parameters can be provided aswell.
+
+[fork-doc]: fork
