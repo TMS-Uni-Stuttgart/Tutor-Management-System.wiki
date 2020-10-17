@@ -1,3 +1,7 @@
+**⚠ The wiki got moved to a [new documentation](https://dudrie.github.io/Tutor-Management-System/docs/dev/fork). The information you find here might be outdated or inaccurate.**
+
+---
+
 # Update GitHub Actions
 
 This repository contains a GitHub action which automatically builds and published docker images after a release inside the repository gets published.

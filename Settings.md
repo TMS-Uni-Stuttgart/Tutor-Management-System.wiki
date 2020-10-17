@@ -1,3 +1,7 @@
+**⚠ The wiki got moved to a [new documentation](https://dudrie.github.io/Tutor-Management-System/docs/handbook/settings). The information you find here might be outdated or inaccurate.**
+
+---
+
 All settings descriped here are configurable by the administrator through a special page on the client.
 One can configure those through the configuration file on the first setup, too, but it is not required to do so.
 

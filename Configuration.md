@@ -1,3 +1,7 @@
+**⚠ The wiki got moved to a [new documentation](https://dudrie.github.io/Tutor-Management-System/docs/setup/configuration). The information you find here might be outdated or inaccurate.**
+
+---
+
 # Structure of Directory
 
 Within the `tms/config/` directory containing the configuration files the following items have to be present:

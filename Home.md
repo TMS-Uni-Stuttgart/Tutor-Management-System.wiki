@@ -1,3 +1,7 @@
+**⚠ The wiki got moved to a [new documentation](https://dudrie.github.io/Tutor-Management-System/). The information you find here might be outdated or inaccurate.**
+
+---
+
 Welcome to the Tutor-Management-System Wiki.
 
 Here you can find more information on how to

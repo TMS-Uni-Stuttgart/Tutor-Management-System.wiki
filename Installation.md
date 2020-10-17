@@ -1,3 +1,7 @@
+**⚠ The wiki got moved to a [new documentation](https://dudrie.github.io/Tutor-Management-System/docs/setup/installation). The information you find here might be outdated or inaccurate.**
+
+---
+
 # Requirements
 
 - [Docker](https://docs.docker.com/install/): The provided image from the [release section](https://github.com/Dudrie/Tutor-Management-System/releases) is a docker image for Linux containers therefore you need Docker to be able to run it.

@@ -1,3 +1,7 @@
+**⚠ The wiki got moved to a [new documentation](https://dudrie.github.io/Tutor-Management-System/docs/dev/setup-env). The information you find here might be outdated or inaccurate.**
+
+---
+
 # Fork the repository
 
 First, you need to create a fork of the repository.

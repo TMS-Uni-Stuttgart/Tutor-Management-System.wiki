@@ -1,3 +1,7 @@
+**⚠ The wiki got moved to a [new documentation](https://dudrie.github.io/Tutor-Management-System/docs/setup/update). The information you find here might be outdated or inaccurate.**
+
+---
+
 To update an existing version of the TMS on your docker just follow the steps bellow. _Please note: Some commands rely on docker-compose._
 
 1. **Navigate** to the folder which contains the `docker-compose.yml` file you used to start the server.
